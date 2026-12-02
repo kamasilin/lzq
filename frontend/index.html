@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh">
+<style>
+  body {
+    font-family: -apple-system, "PingFang SC", sans-serif;
+    max-width: 480px;
+    margin: 40px auto;
+    padding: 0 16px;
+    background: #f7f7f8;
+    color: #222;
+  }
+
+  h1 {
+    font-size: 22px;
+    margin-bottom: 16px;
+  }
+
+  input {
+    width: 70%;
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+
+  button {
+    padding: 8px 12px;
+    margin-left: 6px;
+    border: none;
+    border-radius: 6px;
+    background: #2f6fed;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: #2458c4;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 20px;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: white;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+
+  li span {
+    cursor: pointer;
+    flex: 1;
+  }
+
+  li button {
+    background: #e5484d;
+    margin-left: 10px;
+  }
+
+  li button:hover {
+    background: #c93a3e;
+  }
+
+  .done {
+    text-decoration: line-through;
+    color: #999;
+  }
+</style>
+
+<head>
+    <meta charset="UTF-8">
+    <title>待办事项</title>
+</head>
+<body>
+    <h1>待办事项</h1>
+    <input  type="text" id="new-todo" placeholder="添加新的待办事项">  
+    <button id="add-btn">添加</button>
+    <ul id="todo-list">
+        <li> 买牛奶 </li>
+        <li> learn python </li>
+        <li> 买水果 </li>
+        <li> 睡觉 </li>
+    </ul>
+<script >
+    const input = document.getElementById("new-todo");
+    const button = document.getElementById("add-btn");
+    const list = document.getElementById("todo-list");
+    //给按钮绑定点击事件
+    button.addEventListener("click", function () {
+  const newTodo = input.value.trim();
+  if (newTodo) {
+    const li = document.createElement("li");
+
+    // 文字部分，点击切换完成
+    const span = document.createElement("span");
+    span.textContent = newTodo;
+    span.addEventListener("click", function () {
+      li.classList.toggle("done");
+    });
+    li.appendChild(span);
+
+    // 删除按钮
+    const delBtn = document.createElement("button");
+    delBtn.textContent = "删除";
+    delBtn.addEventListener("click", function () {
+      li.remove();
+    });
+    li.appendChild(delBtn);
+
+    list.appendChild(li);
+    input.value = "";
+  }
+});
+    input.addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            button.click(); // 模拟点击按钮
+        }
+    });
+</script>   
+</body>
+</html>
