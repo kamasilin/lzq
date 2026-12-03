@@ -1,129 +1,227 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh">
-<style>
-  body {
-    font-family: -apple-system, "PingFang SC", sans-serif;
-    max-width: 480px;
-    margin: 40px auto;
-    padding: 0 16px;
-    background: #f7f7f8;
-    color: #222;
-  }
+  <head>
+    <meta charset="UTF-8" />
+    <title>我的待办</title>
+    <style>
+      /* --- 页面美化样式 --- */
+      body {
+        font-family: -apple-system, "PingFang SC", sans-serif;
+        max-width: 480px;
+        margin: 40px auto;
+        padding: 0 16px;
+        background: #f7f7f8;
+        color: #222;
+      }
 
-  h1 {
-    font-size: 22px;
-    margin-bottom: 16px;
-  }
+      h1 {
+        font-size: 22px;
+        margin-bottom: 16px;
+      }
 
-  input {
-    width: 70%;
-    padding: 8px 10px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    font-size: 14px;
-  }
+      /* 输入框和按钮的排版 */
+      .input-area {
+        display: flex;
+        gap: 8px;
+      }
 
-  button {
-    padding: 8px 12px;
-    margin-left: 6px;
-    border: none;
-    border-radius: 6px;
-    background: #2f6fed;
-    color: white;
-    font-size: 14px;
-    cursor: pointer;
-  }
+      input {
+        flex: 1;
+        padding: 8px 10px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 14px;
+      }
 
-  button:hover {
-    background: #2458c4;
-  }
+      button {
+        padding: 8px 12px;
+        border: none;
+        border-radius: 6px;
+        background: #2f6fed;
+        color: white;
+        font-size: 14px;
+        cursor: pointer;
+      }
 
-  ul {
-    list-style: none;
-    padding: 0;
-    margin-top: 20px;
-  }
+      button:hover {
+        background: #2458c4;
+      }
 
-  li {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: white;
-    padding: 10px 12px;
-    margin-bottom: 8px;
-    border-radius: 8px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  }
+      /* 任务列表样式 */
+      ul {
+        list-style: none;
+        padding: 0;
+        margin-top: 20px;
+      }
 
-  li span {
-    cursor: pointer;
-    flex: 1;
-  }
+      li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: white;
+        padding: 10px 12px;
+        margin-bottom: 8px;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      }
 
-  li button {
-    background: #e5484d;
-    margin-left: 10px;
-  }
+      li span {
+        cursor: pointer;
+        flex: 1;
+      }
 
-  li button:hover {
-    background: #c93a3e;
-  }
+      li button {
+        background: #e5484d;
+        margin-left: 10px;
+        padding: 4px 8px;
+        font-size: 12px;
+      }
 
-  .done {
-    text-decoration: line-through;
-    color: #999;
-  }
-</style>
+      li button:hover {
+        background: #c93a3e;
+      }
 
-<head>
-    <meta charset="UTF-8">
-    <title>待办事项</title>
-</head>
-<body>
+      /* 完成状态的样式 */
+      .done {
+        text-decoration: line-through;
+        color: #999;
+      }
+    </style>
+  </head>
+  <body>
     <h1>待办事项</h1>
-    <input  type="text" id="new-todo" placeholder="添加新的待办事项">  
-    <button id="add-btn">添加</button>
+
+    <!-- 输入区域 -->
+    <div class="input-area">
+      <input type="text" id="new-todo" placeholder="添加新的待办事项" />
+      <button id="add-btn">添加</button>
+    </div>
+
+    <!-- 任务列表区域 -->
     <ul id="todo-list">
-        <li> 买牛奶 </li>
-        <li> learn python </li>
-        <li> 买水果 </li>
-        <li> 睡觉 </li>
+      <!-- 这里的写死的数据会被 JS 清空并替换 -->
     </ul>
-<script >
-    const input = document.getElementById("new-todo");
-    const button = document.getElementById("add-btn");
-    const list = document.getElementById("todo-list");
-    //给按钮绑定点击事件
-    button.addEventListener("click", function () {
-  const newTodo = input.value.trim();
-  if (newTodo) {
-    const li = document.createElement("li");
 
-    // 文字部分，点击切换完成
-    const span = document.createElement("span");
-    span.textContent = newTodo;
-    span.addEventListener("click", function () {
-      li.classList.toggle("done");
-    });
-    li.appendChild(span);
+    <!-- 所有 JS 代码必须放在 <script> 标签里面 -->
+    <script>
+      // 1. 获取页面元素
+      const input = document.getElementById("new-todo");
+      const button = document.getElementById("add-btn");
+      const list = document.getElementById("todo-list");
 
-    // 删除按钮
-    const delBtn = document.createElement("button");
-    delBtn.textContent = "删除";
-    delBtn.addEventListener("click", function () {
-      li.remove();
-    });
-    li.appendChild(delBtn);
+      // ==========================================
+      // 第一部分：从 Python 后端获取数据 (Day 8 新增)
+      // ==========================================
+      const API = "http://127.0.0.1:8000";
 
-    list.appendChild(li);
-    input.value = "";
-  }
-});
-    input.addEventListener("keypress", function(event) {
-        if (event.key === "Enter") {
-            button.click(); // 模拟点击按钮
+      function loadDataFromBackend() {
+        fetch(API + "/todos")
+          .then((response) => response.json())
+          .then((data) => {
+            // 清空列表里原本的默认内容
+            list.innerHTML = "";
+
+            // 遍历后端传来的数组，依次添加到页面上
+            data.forEach((item) => {
+              createTaskElement(item.id, item.text, item.done);
+            });
+          })
+          .catch((err) => {
+            console.error("拿数据失败：", err);
+            alert("无法连接到后端，请检查 uvicorn 是否在运行！");
+          });
+      }
+
+      // ==========================================
+      // 第二部分：生成单条任务的通用函数
+      // ==========================================
+      // 注意这里多了一个参数 id
+      function createTaskElement(id, text, isDone) {
+        const li = document.createElement("li");
+
+        // 文字部分
+        const span = document.createElement("span");
+        span.textContent = text;
+        if (isDone) {
+          span.classList.add("done");
         }
-    });
-</script>   
-</body>
+        // 点击文字切换完成状态
+        span.addEventListener("click", function () {
+          // 发送 PUT 请求给后端
+          fetch(API + "/todos/" + id + "/toggle", {
+            method: "PUT",
+          })
+            .then((response) => {
+              if (response.ok) {
+                // 后端修改成功后，重新拉取最新数据渲染页面
+                loadDataFromBackend();
+              }
+            })
+            .catch((err) => console.error("切换状态失败", err));
+        });
+        li.appendChild(span);
+
+        // 删除按钮部分
+        const delBtn = document.createElement("button");
+        delBtn.textContent = "删除";
+
+        // 修改：点击删除时，向后端发请求！
+        delBtn.addEventListener("click", function () {
+          fetch(API + "/todos/" + id, {
+            method: "DELETE",
+          })
+            .then((response) => {
+              if (response.ok) {
+                // 后端删除成功了，重新拉取最新数据刷新页面
+                loadDataFromBackend();
+              }
+            })
+            .catch((err) => console.error("删除失败", err));
+        });
+
+        li.appendChild(delBtn);
+        list.appendChild(li);
+      }
+
+      // ==========================================
+      // 第三部分：前端手动添加任务 (点击按钮或回车)
+      // ==========================================
+      button.addEventListener("click", function () {
+        const newTodo = input.value.trim();
+
+        if (newTodo) {
+          // 发送 POST 请求给后端
+          fetch(API + "/todos", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json", // 告诉后端我们发的是 JSON
+            },
+            body: JSON.stringify({ text: newTodo }), // 把文字打包成 JSON 格式
+          })
+            .then((response) => {
+              if (!response.ok) throw new Error("添加失败");
+              input.value = ""; // 清空输入框
+              // 重点：不要自己画 li 了，直接去重新拉取后端的最新数据！
+              loadDataFromBackend();
+            })
+            .catch((err) => {
+              console.error("添加失败：", err);
+              alert("无法连接到后端，请检查 uvicorn 是否在运行！");
+            });
+        }
+      });
+
+      input.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+          button.click();
+        }
+      });
+
+      // ==========================================
+      // 第四部分：页面加载完成后执行
+      // ==========================================
+      // 打开网页时，自动去后端拉取数据
+      loadDataFromBackend();
+    </script>
+  </body>
 </html>
